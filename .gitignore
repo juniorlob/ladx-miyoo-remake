@@ -1,0 +1,31 @@
+# Never commit copyrighted ROMs, saves, or generated ROM translations!
+*.gb
+*.gbc
+*.srm
+*.sav
+*.rtc
+*.state
+*.state*
+savestate*.bin
+game_rom.gbc
+miyoo_ui.cfg
+*.log
+*.ppm
+
+# Recompiler output (if anyone runs static recompilation locally)
+gen/
+
+# Build & release staging directories
+build/
+build-*/
+dist/
+package/
+
+# OS / IDE cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.o
+*.exe
+*.tmp

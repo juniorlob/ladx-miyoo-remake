@@ -1,0 +1,20 @@
+#!/bin/sh
+# Link's Awakening DX Remake Utility (Miyoo Mini / Mini Plus - OnionOS)
+
+GameName="Link's Awakening DX Remake"
+GameDir="ladx-remake"
+GameExecutable="ladx"
+GameDataFile=""
+
+KillAudioserver=1
+PerformanceMode=1
+
+export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-mmiyoo}
+export SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-mmiyoo}
+
+Arguments=""
+
+PORT_DIR="/mnt/SDCARD/Roms/PORTS/Games/$GameDir"
+echo "=== ladx-remake start $(date) ===" > "$PORT_DIR/launch.log"
+/mnt/SDCARD/Emu/PORTS/launch_standalone.sh "$GameName" "$GameDir" "$GameExecutable" "$Arguments" "$GameDataFile" "$KillAudioserver" "$PerformanceMode" >> "$PORT_DIR/launch.log" 2>&1
+echo "=== ladx-remake end rc=$? ===" >> "$PORT_DIR/launch.log"
