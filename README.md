@@ -1,111 +1,104 @@
+> 🇧🇷 Português (BR): [README.pt-BR.md](README.pt-BR.md)
+
 # Link's Awakening DX — Miyoo Mini Remake Utility
 
-Utilitário e motor nativo para **Miyoo Mini / Miyoo Mini Plus (OnionOS)** — baseado em [sp00nznet/linksawakening-portable](https://github.com/sp00nznet/linksawakening-portable) e [gb-recompiled](https://github.com/arcanite24/gb-recompiled) — que transforma sua própria ROM original de *The Legend of Zelda: Link's Awakening DX* (`.gbc` ou `.zip`, **em qualquer idioma**) em uma experiência com **usabilidade estilo Remake de Nintendo Switch**, **HUD própria integrada de 5 slots uniformes**, **60 FPS cravados**, **áudio CGB 48 kHz limpo**, **overlays a 60 FPS** e **Auto-Save ao desligar**.
+A native utility and engine for the **Miyoo Mini / Miyoo Mini Plus (OnionOS)** that turns your own copy of *The Legend of Zelda: Link's Awakening DX* (`.gbc` or `.zip`, **any language**) into a playable experience with **Switch-remake-style controls**, a **custom integrated 5-slot HUD**, **locked 60 FPS**, **clean 48 kHz CGB audio**, **60 FPS overlays** and **auto-save on power-off**.
 
-> **Zero assets originais inclusos:** Este repositório e seus pacotes de release **não contêm nenhum byte de ROM, gráfico, música, texto ou save da Nintendo**. Tudo funciona diretamente no próprio Miyoo Mini: na primeira abertura, um **Assistente Gráfico no console** pergunta o caminho da sua ROM (`.gbc` ou `.zip`) e se você deseja importar seus saves existentes!
+Built on top of [sp00nznet/linksawakening-portable](https://github.com/sp00nznet/linksawakening-portable) and [gb-recompiled](https://github.com/arcanite24/gb-recompiled).
+
+> **No original assets included.** This repository and its release packages contain **no ROM data, graphics, music, text or saves from Nintendo**. On first launch, an on-device **setup wizard** asks for the path to your ROM (`.gbc` or `.zip`) and whether you want to import existing saves.
 
 ---
 
-## Principais Recursos
+## Features
 
-### 1. Assistente Gráfico Direto no Miyoo Mini (Sem PC!)
-Ao abrir pela primeira vez na aba **Ports** do OnionOS (ou a qualquer momento em `MENU -> TROCAR ROM / ASSISTENTE`):
-1. **Seleção da ROM (`.gbc` ou `.zip`)**:
-   - Busca automaticamente ROMs de *Link's Awakening DX* em `/mnt/SDCARD/Roms/GBC`, `/mnt/SDCARD/Roms/GB` e pastas locais — **inclusive compactadas em `.zip`** (descompactação nativa em memória via `zlib`).
-   - Inclui um **Navegador de Pastas do SD Card** completo controlado pelo D-Pad para escolher qualquer caminho manualmente.
-   - Valida o cabeçalho CGB DX, identifica automaticamente o **idioma e revisão da ROM** e instala uma cópia local (`game_rom.gbc`) com `fsync()` atômico sem alterar sua pasta de ROMs original.
-2. **Importação Opcional de Saves (`.srm` / `.sav`)**:
-   - Pergunta se você quer importar seus saves já existentes do console.
-   - Detecta automaticamente saves do **Gambatte, SameBoy, mGBA, TGB Dual e RetroArch** (`/mnt/SDCARD/Saves/CurrentProfile/saves/...`), além de permitir escolher qualquer arquivo `.sav` / `.srm` manualmente e mapear **Todos os Slots (1–3)** ou copiar **Slot X do arquivo → Slot Y do cartucho**!
+### 1. On-device setup wizard (no PC needed)
+Runs on first launch from the OnionOS **Ports** tab (or any time via `MENU -> CHANGE ROM / WIZARD`):
 
-### 2. Compatível com Todos os Idiomas da ROM
-O idioma do jogo vem 100% da ROM que você escolher. Mapa de memória WRAM, slots de SRAM (`0x0100`, `0x04AD`, `0x085A`) e detecção da barra de HUD foram verificados em todas as versões:
-- **Português (PT-BR)** *(traduções de fãs)*
-- **English (USA / Europe)** — `Rev 0 (v1.0)`, `Rev 1 (v1.1)`, `Rev 2 (v1.2)`
-- **Français (France / Canada)** — Oficial DX
-- **Deutsch (Germany)** — Oficial DX
-- **Español / Italiano** *(traduções de fãs)*
-- **日本語 (Japan)** — Oficial DX (`v1.0`, `v1.1`, `v1.2`)
+1. **ROM selection (`.gbc` or `.zip`)**
+   - Auto-scans `/mnt/SDCARD/Roms/GBC`, `/mnt/SDCARD/Roms/GB` and local folders for Link's Awakening DX, including `.zip` files (decompressed in memory by a built-in DEFLATE decoder).
+   - Includes a full **SD card folder browser** driven by the D-pad.
+   - Validates the header, detects the ROM **language and revision**, and installs a local copy (`game_rom.gbc`) with atomic `fsync()` writes. Your original ROM folder is never touched.
+   - Rejects the 1993 monochrome version and *Oracle of Ages/Seasons* with a clear message.
+2. **Optional save import (`.srm` / `.sav`)**
+   - Detects saves from Gambatte, SameBoy, mGBA, TGB Dual and RetroArch (`/mnt/SDCARD/Saves/CurrentProfile/saves/...`), or lets you browse to any file.
+   - Import **all slots (1–3)** or copy **file slot X → cartridge slot Y**.
 
-### 3. Controles Estilo Nintendo Switch Remake (0 ms via `/dev/input/event0`)
-Leitura direta via `evdev` no hardware do Miyoo Mini / Mini Plus (sem lag e sem travamento de botões simultâneos):
+### 2. Works with every ROM language
+The game language comes entirely from the ROM you choose. WRAM addresses, SRAM slot layout (`0x0100`, `0x04AD`, `0x085A`) and the status bar tiles are identical across regions (checked against [zladx/LADX-Disassembly](https://github.com/zladx/LADX-Disassembly)).
+Tested: **Portuguese (PT-BR fan translation)**, **English** (v1.0–v1.2), **French**, **German**, **Spanish**, **Japanese**.
 
-| Botão Miyoo Mini | Ação no Jogo (Estilo Switch Remake) |
+### 3. Switch-remake-style controls (0 ms, direct `/dev/input/event0`)
+
+| Miyoo button | Action |
 |---|---|
-| **A** | Interagir / Falar / Levantar vasos e pedras (*Power Bracelet* automático!) / Abrir baús |
-| **B** | **Espada** dedicada (sempre pronta quando obtida, sem ocupar slot!) |
-| **Y** | Item equipado no **Slot Y** (atribuído apertando **Y** direto no inventário) |
-| **X** | Item equipado no **Slot X** (atribuído apertando **X** direto no inventário) |
-| **R1 / R2** | **Escudo** dedicado (segurar levanta o escudo imediatamente) |
-| **L1 / L2** | **Botas de Pégaso** (*segurar para correr com a espada apontada à frente*; **L + X/Y** salta correndo com a Pena de Roc!) |
-| **START** | Inventário limpo (Espada, Escudo, Bracelete e Botas ficam ocultos da grade para sobrar espaço para itens secundários) |
-| **SELECT** | Mapa da Ilha Koholint |
-| **MENU (Central)** | **Menu Rápido** (Save/Load States, Importar Save para Slot, Configurações, Auto-Save, Overlays e Sair) |
+| **A** | Interact / talk / lift pots and rocks (Power Bracelet is automatic) / open chests |
+| **B** | Dedicated **sword** (no item slot needed) |
+| **Y** | Item in **slot Y** (assign by pressing **Y** in the inventory) |
+| **X** | Item in **slot X** (assign by pressing **X** in the inventory) |
+| **R1 / R2** | Dedicated **shield** |
+| **L1 / L2** | **Pegasus Boots**: hold to dash with the sword out; **L + X/Y** jumps while dashing with Roc's Feather |
+| **START** | Clean inventory (sword, shield, bracelet and boots are hidden from the grid) |
+| **SELECT** | Map |
+| **MENU (center)** | Quick menu |
 
-### 4. Nova HUD Uniforme de 5 Armas (Integrada em Pixel Art CGB)
-Substitui a HUD original (`B[ ] A[ ]`) por **5 cards idênticos e alinhados (`12x16` com aba `5x7`)** renderizados diretamente na paleta viva do Game Boy Color (acompanhando transições, fades e rolagem suave do inventário), preservando as Rúpias e Corações originais intactos:
-- **`Y`** (item secundário + contador de munição de 2 dígitos para Bombas, Arco e Pó Mágico)
-- **`X`** (item secundário + contador de munição)
-- **`B`** (Espada Nv.1 / Nv.2)
-- **`R`** (Escudo Nv.1 / Espelho Nv.2)
-- **`L`** (Botas de Pégaso)
-- Destaque visual dourado em tempo real ao pressionar cada botão!
+### 4. Uniform 5-card HUD
+Replaces the original `B[ ] A[ ]` area with five identical cards (`Y`, `X`, `B`, `R`, `L`) drawn in the live CGB palette, so it follows fades and inventory scrolling. Rupees and hearts stay untouched. Includes 2-digit ammo counters (bombs, bow, magic powder) and a highlight when a button is pressed.
 
-### 5. Menu Rápido (`MENU`), Auto-Save ao Desligar e Overlays a 60 FPS
-- **Salvar / Carregar Estado** (`SLOT 1..4` + `AUTO`) com snapshot completo de CPU + PPU + APU e gravação atômica (`fsync`) contra corrupção em FAT32.
-- **Submenu `CONFIGURACOES`**:
-  - Switch **`AUTO-SAVE AO DESLIGAR` (`ON / OFF`)**: salva automaticamente estado + SRAM ao pressionar o botão físico `POWER`, ao receber `SIGTERM` do OnionOS ou ao sair do jogo.
-  - Switch **`AUTO-CARREGAR AO ABRIR` (`ON / OFF`)**: retoma instantaneamente de onde você parou ao ligar o console.
-  - Seletor de **Overlays a 60 FPS cravados** (compositor branchless em cache L1 + burst DMA para `/dev/fb0`, incluindo grades LCD GBC integradas, PNGs em `overlays/` e descoberta automática dos overlays GBC do RetroArch no OnionOS).
-- **Submenu `IMPORTAR SAVE DE ARQUIVO`**: importa qualquer `.sav` / `.srm` (escolhendo slot de origem `1..3` ou `TODOS` → slot de destino `1..3` do cartucho) ou `.bin` de save state a qualquer momento.
+### 5. Quick menu, auto-save and overlays
+- **Save/Load state** (`AUTO` + `SLOT 1..4`): full CPU + PPU + APU snapshot, written atomically (`fsync`) to protect against FAT32 corruption.
+- **Settings**:
+  - **Auto-save on power-off** (`ON/OFF`): saves state + SRAM on the `POWER` key, on `SIGTERM` from OnionOS, and on quit.
+  - **Auto-resume on launch** (`ON/OFF`).
+  - **Overlay selector**: built-in LCD grid / scanlines, PNGs from `overlays/`, and auto-discovered RetroArch GBC overlays. A branchless, L1-cached compositor keeps them at 60 FPS.
+- **Import save from file**: any `.sav` / `.srm` (file slot `1..3` or all → cartridge slot `1..3`) or `.bin` save state, at any time.
 
 ---
 
-## Como Instalar no Miyoo Mini / Miyoo Mini Plus (OnionOS)
+## Installation (Miyoo Mini / Mini Plus, OnionOS)
 
-1. Baixe o pacote **`LADX-Miyoo-Remake-OnionOS.zip`** na aba **Releases** (ou gere localmente com `bash scripts/build_miyoo.sh`).
-2. Extraia a pasta **`Roms`** para a raiz do cartão MicroSD do seu Miyoo Mini / Mini Plus.
-3. No console, vá na aba **Ports** (se necessário, pressione `MENU -> Refresh Roms` ou `Import ports`) e abra **Link's Awakening DX Remake**.
-4. Siga as duas telas do assistente no próprio console:
-   - Escolha sua ROM `.gbc` ou `.zip` (em Português, Inglês, Francês, Alemão, Espanhol ou Japonês);
-   - Escolha se deseja importar seus saves atuais. Bom jogo!
+1. Download **`LADX-Miyoo-Remake-OnionOS.zip`** from the [Releases](https://github.com/juniorlob/ladx-miyoo-remake/releases) page.
+2. Extract the **`Roms`** folder to the root of your microSD card.
+3. On the console, open the **Ports** tab (refresh / import ports if needed) and launch **Link's Awakening DX Remake**.
+4. Follow the two wizard screens: pick your ROM, then choose whether to import saves.
 
 ---
 
-## Compilando do Código-Fonte
+## Building from source
 
 ### Desktop (Linux / WSL / macOS / MSYS2)
+Requires SDL2 only (PNG and ZIP decoding are built in).
 ```bash
 bash scripts/build_desktop.sh
 ./build-desktop/ladx --setup
 ```
 
-### Cross-Compile para Miyoo Mini / Mini Plus (ARM Cortex-A7 + NEON)
-Requer `arm-linux-gnueabihf-gcc` / `g++` com `SDL2`, `libpng16` e `zlib`:
+### Cross-compile for Miyoo Mini / Mini Plus (ARM Cortex-A7 + NEON)
 ```bash
-export MIYOO_TOOLCHAIN=/caminho/para/miyoomini-toolchain
-export MIYOO_SDL2_INCLUDE=/caminho/para/SDL2/include
-export MIYOO_SDL2_LIB=/caminho/para/miyoo-sdl2/lib
+export MIYOO_TOOLCHAIN=/path/to/miyoomini-toolchain
+export MIYOO_SDL2_INCLUDE=/path/to/SDL2/include
+export MIYOO_SDL2_LIB=/path/to/miyoo-sdl2/lib
 bash scripts/build_miyoo.sh
 ```
-O pacote limpo pronto para o cartão SD será gerado em `dist/LADX-Miyoo-Remake-OnionOS.zip` (sem nenhuma ROM ou save proprietário).
+The clean release package is written to `dist/LADX-Miyoo-Remake-OnionOS.zip` (no ROM, no saves).
 
-### Rodando a Suíte de Testes Multi-Idiomas
+### Multi-language test suite
 ```bash
 python3 tests/test_multilang.py
 ```
+It synthesizes homebrew test ROMs (no Nintendo data) for each language, in `.gbc` and `.zip`, and checks language detection, ROM install and 3-slot save import. If you set `LADX_REAL_ROM` / `LADX_REAL_SRM`, it also boots your real ROM, checks the HUD and tests auto-save/auto-resume.
 
 ---
 
-## Créditos
+## Credits
 
-Consulte [CREDITS.md](CREDITS.md) para detalhes completos:
-- **[sp00nznet/linksawakening-portable](https://github.com/sp00nznet/linksawakening-portable)** & **[sp00nznet/gb-recompiled](https://github.com/sp00nznet/gb-recompiled)** por **sp00nz**
-- **[arcanite24/gb-recompiled](https://github.com/arcanite24/gb-recompiled)** por **arcanite24**
-- **[zladx/LADX-Disassembly](https://github.com/zladx/LADX-Disassembly)** pelos contribuidores do projeto **zladx**
-- **[LIJI32/SameBoy](https://github.com/LIJI32/SameBoy)** por **LIJI32**
-- Comunidade **OnionOS** & **Miyoo Mini**
+See [CREDITS.md](CREDITS.md):
+- [sp00nznet/linksawakening-portable](https://github.com/sp00nznet/linksawakening-portable) and [sp00nznet/gb-recompiled](https://github.com/sp00nznet/gb-recompiled) by **sp00nz**
+- [arcanite24/gb-recompiled](https://github.com/arcanite24/gb-recompiled) by **arcanite24**
+- [zladx/LADX-Disassembly](https://github.com/zladx/LADX-Disassembly) contributors
+- [LIJI32/SameBoy](https://github.com/LIJI32/SameBoy) by **LIJI32**
+- The **OnionOS** and **Miyoo Mini** communities
 
-## Licença
+## License
 
-Distribuído sob a licença **[MIT](LICENSE)**. *The Legend of Zelda: Link's Awakening DX* pertence à Nintendo Co., Ltd.; nenhum código ou asset do jogo original faz parte deste repositório.
+[MIT](LICENSE). *The Legend of Zelda: Link's Awakening DX* belongs to Nintendo Co., Ltd. No code or assets from the original game are part of this repository. You must supply your own legally obtained copy.
